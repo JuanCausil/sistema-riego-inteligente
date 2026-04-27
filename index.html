@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Riego Inteligente</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #2e7d32, #81c784);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    background: rgba(0,0,0,0.3);
+    padding: 20px;
+    border-radius: 15px;
+    width: 80%;
+    margin: auto;
+    margin-top: 20px;
+}
+
+/* BOTONES */
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.on { background: #4caf50; }
+.off { background: #f44336; }
+
+/* CONTENEDOR GRÁFICA */
+.grafica-container {
+    width: 500px;
+    height: 250px;
+    margin: auto;
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌱 Sistema de Riego Inteligente</h1>
+
+<div class="container">
+
+<h2>Temperatura: <span id="temp">25</span> °C</h2>
+
+<h3>Estado: <span id="estado">Apagado</span></h3>
+
+<button class="on" onclick="encender()">Encender</button>
+<button class="off" onclick="apagar()">Apagar</button>
+
+<h3>Ajustar Umbral</h3>
+<input type="range" min="20" max="35" value="28" id="umbral">
+<p>Umbral: <span id="valorUmbral">28</span> °C</p>
+
+<h2>📊 Historial de Temperatura</h2>
+
+<div class="grafica-container">
+    <canvas id="tempChart"></canvas>
+</div>
+
+</div>
+
+<script>
+
+// Variables
+let estado = "Apagado";
+let temp = 25;
+let umbral = 28;
+
+// Elementos
+const tempSpan = document.getElementById("temp");
+const estadoSpan = document.getElementById("estado");
+const umbralInput = document.getElementById("umbral");
+const valorUmbral = document.getElementById("valorUmbral");
+
+// Gráfica
+const ctx = document.getElementById('tempChart').getContext('2d');
+
+let temperaturas = [];
+let labels = [];
+
+const chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Temperatura (°C)',
+            data: temperaturas,
+            borderWidth: 2,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+// Botones
+function encender() {
+    estado = "Encendido";
+    estadoSpan.innerText = estado;
+}
+
+function apagar() {
+    estado = "Apagado";
+    estadoSpan.innerText = estado;
+}
+
+// Umbral
+umbralInput.oninput = function() {
+    umbral = this.value;
+    valorUmbral.innerText = umbral;
+}
+
+// Simulación
+let tiempo = 0;
+
+setInterval(() => {
+    tiempo++;
+
+    // Temperatura simulada
+    temp = Math.floor(Math.random() * (35 - 20) + 20);
+    tempSpan.innerText = temp;
+
+    // Lógica inteligente
+    if (temp > umbral) {
+        estado = "Riego Activo";
+    } else if (temp > umbral - 2) {
+        estado = "Intermitente";
+    } else {
+        estado = "Apagado";
+    }
+
+    estadoSpan.innerText = estado;
+
+    // Gráfica
+    if (labels.length > 10) {
+        labels.shift();
+        temperaturas.shift();
+    }
+
+    labels.push(tiempo + "s");
+    temperaturas.push(temp);
+
+    chart.update();
+
+}, 2000);
+
+</script>
+
+</body>
+</html>
